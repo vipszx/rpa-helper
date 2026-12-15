@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rpa-helper"
-version = "0.0.3"
+dynamic = ["version"]
 description = "Python helper library for RPA, Excel, image and automation tasks"
 readme = "README.md"
 requires-python = ">=3.7"
@@ -21,3 +21,15 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent"
 ]
+
+[project.optional-dependencies]
+desktop = [
+    "pywinauto>=0.6.9",
+    "pyperclip>=1.8.0"
+]
+
+[tool.setuptools.dynamic]
+version = {attr = "rpa_helper.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["rpa_helper*"]

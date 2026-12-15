@@ -2,6 +2,22 @@ import os
 from openpyxl import Workbook, load_workbook
 
 
+def _flatten_columns(columns):
+    """统一展开列名参数，兼容可变参数与容器两种传法。
+
+    ('a', 'b')、(['a', 'b'],)、(('a','b'),) 都会得到 ['a', 'b']；
+    混合写法 (['a'], 'b') 同样支持。字符串按单个列名处理，
+    不会被逐字符拆开。
+    """
+    result = []
+    for item in columns:
+        if isinstance(item, (list, tuple, set)):
+            result.extend(item)
+        else:
+            result.append(item)
+    return result
+
+
 class ExcelRow:
     def __init__(self, sheet, row_num, values):
         self.sheet = sheet
@@ -139,17 +155,20 @@ class ExcelSheet:
         return col_idx
 
     def ensure_columns(self, *columns):
-        for col in columns:
+        """确保列存在，不存在则追加。
+
+        支持 ensure_columns('a', 'b') 与 ensure_columns(['a', 'b']) 两种写法。
+        """
+        for col in _flatten_columns(columns):
             self.add_column(col)
 
     def require_columns(self, *columns):
-        missing = [
+        """返回缺失的列名列表，支持可变参数与容器两种写法。"""
+        return [
             col
-            for col in columns
+            for col in _flatten_columns(columns)
             if col not in self.header_index
         ]
-
-        return missing
 
     def clear_sheet(self, keep_header=True):
         if keep_header:
@@ -198,8 +217,20 @@ class ExcelSheet:
         self.wb.close()
 
 if __name__ == "__main__":
-    excel = ExcelSheet(r"C:\Users\Administrator\Desktop\test.xlsx")
-    for row in excel.rows():
+    import tempfile
+
+    path = os.path.join(tempfile.gettempdir(), "rpa_helper_sheet_demo.xlsx")
+    if os.path.exists(path):
+        os.remove(path)
+
+    sheet = ExcelSheet(path)
+    sheet.append({"name": "张三", "age": 25})
+    sheet.append({"name": "李四", "age": 30})
+    sheet.save()
+
+    sheet = ExcelSheet(path)
+    for row in sheet.rows():
         print(row.to_dict())
-    # excel.append({"name": "test", "value": 1})
-    # excel.save()
+
+    sheet.close()
+    os.remove(path)

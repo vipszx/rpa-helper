@@ -1,5 +1,6 @@
-from .sheet import ExcelSheet
+from .sheet import ExcelSheet, ExcelRow
 
 __all__ = [
-    "ExcelSheet"
+    "ExcelSheet",
+    "ExcelRow",
 ]
